@@ -28,6 +28,18 @@ flowchart LR
 
 Both lab networks are VirtualBox *internal* networks. The only path between them, or out to the internet, goes through OPNsense.
 
+## Evidence: Suricata and Wireshark
+
+Suricata reported SID 2009582 on the TARGET interface. In Wireshark, the matching SYN traffic has the same source and destination IPs and source ports seen in the alerts; the packet detail shows a TCP window of 1024 for the scan traffic in this capture.
+
+**Suricata: alerts on TARGET**
+
+![Suricata alerts](images/suricata-alerts.png)
+
+**Wireshark: scan SYN vs. OS-generated SYN**
+
+![Nmap SYN vs OS SYN](images/syn-comparison.png)
+
 ---
 
 ## 1. Segmentation and isolation
@@ -87,7 +99,7 @@ A full scan produced **31 alerts**, all on TARGET, all from 10.10.10.142 to 10.1
 | | 2002910 | ET SCAN Potential VNC Scan 5800-5820 | |
 | **Application layer** | 2009358 | ET SCAN Nmap Scripting Engine User-Agent Detected | HTTP requests from the `-sV` / NSE phase announcing themselves as Nmap |
 
-![Suricata alerts](images/suricata-alerts.png)
+[See the Suricata alert screenshot above.](#evidence-suricata-and-wireshark)
 
 ## 5. Packet analysis (Wireshark)
 
@@ -108,11 +120,7 @@ Filter to isolate the raw scan packets:
 tcp.flags.syn==1 && tcp.flags.ack==0 && tcp.window_size_value==1024
 ```
 
-Side-by-side view of a crafted Nmap SYN and an OS-generated SYN:
-
-![Nmap SYN vs OS SYN](images/syn-comparison.png)
-
-A real OS never sends a SYN with a 1024-byte window and no SACK or timestamps. That fingerprint is exactly what SID 2009582 matches.
+[See the Wireshark packet comparison above.](#evidence-suricata-and-wireshark)
 
 ## 6. Takeaways
 
