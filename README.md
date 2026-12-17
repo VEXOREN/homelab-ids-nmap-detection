@@ -1,24 +1,33 @@
-# Detecting Nmap Scans with Suricata in an Isolated Homelab
+<div align="center">
 
-A segmented VirtualBox lab where an attacker (Kali) scans a deliberately vulnerable target (Metasploitable 2) through an OPNsense firewall, and Suricata in IDS mode on the target segment detects the reconnaissance. The scan is then verified packet by packet in Wireshark.
+<img src="images/banner.svg" alt="Detecting Nmap Scans with Suricata" width="100%"/>
+
+![OPNsense](https://img.shields.io/badge/OPNsense-26.7-d29922?style=for-the-badge&labelColor=0d1117)
+![Suricata](https://img.shields.io/badge/Suricata-IDS-d29922?style=for-the-badge&labelColor=0d1117)
+![ET Open](https://img.shields.io/badge/ET_Open-emerging--scan-f85149?style=for-the-badge&labelColor=0d1117)
+![Wireshark](https://img.shields.io/badge/Wireshark-266k_packets-58a6ff?style=for-the-badge&labelColor=0d1117)
+![MITRE ATT&CK](https://img.shields.io/badge/MITRE_ATT%26CK-T1046-bc8cff?style=for-the-badge&labelColor=0d1117)
+
+**[Topology](#topology)** · **[Evidence](#evidence-suricata-and-wireshark)** · **[Recon](#2-reconnaissance)** · **[IDS setup](#3-ids-configuration-suricata-on-opnsense)** · **[Detections](#4-detection-results)** · **[Packets](#5-packet-analysis-wireshark)**
+
+</div>
+
+<br/>
+
+A segmented VirtualBox lab where an attacker (Kali) scans a deliberately vulnerable target (Metasploitable 2) through an OPNsense firewall, and **Suricata in IDS mode** on the target segment detects the reconnaissance. The scan is then verified **packet by packet in Wireshark**.
 
 **Skills shown:** network segmentation, firewall rules, DHCP, IDS configuration and rule tuning, active reconnaissance, packet analysis, and mapping alerts to the traffic that triggered them.
+
+<img src="images/stats.svg" alt="29 open ports, 31 Suricata alerts, 3 detection layers, 131,946 crafted SYNs" width="100%"/>
+
+> [!TIP]
+> **Follow-up project:** these Suricata alerts now feed a SIEM. See [Wazuh SIEM Detection Lab](https://github.com/VEXOREN/wazuh-siem-detection-lab), with a custom decoder and correlation rules for exactly this scan.
 
 ---
 
 ## Topology
 
-```mermaid
-flowchart LR
-    NAT[(Internet / NAT)] --- WAN
-    subgraph OPN[OPNsense 26.7 + Suricata]
-      WAN[WAN em0<br/>10.0.2.15]
-      LAN[LAN em1<br/>10.10.10.1/24]
-      TGT[TARGET em2<br/>10.10.20.1/24<br/>Suricata IDS]
-    end
-    LAN --- KALI[Kali Linux<br/>10.10.10.142<br/>attacker]
-    TGT --- META[Metasploitable 2<br/>10.10.20.126<br/>target]
-```
+<img src="images/topology.svg" alt="Topology: Kali attacker, OPNsense with Suricata on TARGET, isolated Metasploitable 2" width="100%"/>
 
 | Segment | VirtualBox network | Subnet | Host |
 |---|---|---|---|
@@ -61,7 +70,9 @@ From Kali:
 sudo nmap -sS -sV -p- -T4 10.10.20.126
 ```
 
-**29 open TCP ports** were found, including:
+<img src="images/portmap.svg" alt="29 open TCP ports on Metasploitable 2 by category" width="100%"/>
+
+**29 open TCP ports** were found:
 
 | Category | Ports |
 |---|---|
@@ -84,11 +95,16 @@ sudo nmap -sS -sV -p- -T4 10.10.20.126
 | Extra rule enabled | SID 2009582 (`ET SCAN NMAP -sS window 1024`) | Disabled by default in this ruleset |
 | NIC offloading | CRC, TSO and LRO disabled | Offloading can hide or merge packets so the IDS never sees them |
 
-**Pitfall: `HOME_NET`.** ET rules match `$EXTERNAL_NET → $HOME_NET`. By default `HOME_NET` contains all RFC 1918 ranges, so both the attacker (10.10.10.0/24) and the target count as "home". In that case the scan rules never fire. Narrowing `HOME_NET` to the target subnet makes the attacker count as external.
+<img src="images/homenet.svg" alt="HOME_NET pitfall: default hides the scan, narrowed value detects it" width="100%"/>
+
+> [!WARNING]
+> **Pitfall: `HOME_NET`.** ET rules match `$EXTERNAL_NET → $HOME_NET`. By default `HOME_NET` contains all RFC 1918 ranges, so both the attacker (10.10.10.0/24) and the target count as "home". In that case the scan rules never fire. Narrowing `HOME_NET` to the target subnet makes the attacker count as external.
 
 ## 4. Detection results
 
 A full scan produced **31 alerts**, all on TARGET, all from 10.10.10.142 to 10.10.20.126, all with action `allowed` (IDS mode). They fall into three layers of detection:
+
+<img src="images/layers.svg" alt="One scan caught three ways: packet signature, behaviour, application layer" width="100%"/>
 
 | Layer | SID | Signature | What it catches |
 |---|---|---|---|
@@ -104,6 +120,8 @@ A full scan produced **31 alerts**, all on TARGET, all from 10.10.10.142 to 10.1
 ## 5. Packet analysis (Wireshark)
 
 The capture was taken on Kali `eth0` with filter `host 10.10.20.126`.
+
+<img src="images/syn-fingerprint.svg" alt="Nmap SYN with window 1024 and one TCP option versus a normal OS SYN" width="100%"/>
 
 | Metric | Value |
 |---|---|
@@ -133,7 +151,7 @@ tcp.flags.syn==1 && tcp.flags.ack==0 && tcp.window_size_value==1024
 
 - [ ] Switch Suricata to IPS (netmap inline) and measure what gets dropped.
 - [ ] Try evasion (`--scan-delay`, `-f` fragmentation, custom window size) and record which rules still fire.
-- [ ] Forward OPNsense and Suricata logs to a SIEM (Wazuh or ELK) and build a scan-detection dashboard.
+- [x] Forward OPNsense and Suricata logs to a SIEM: done in [wazuh-siem-detection-lab](https://github.com/VEXOREN/wazuh-siem-detection-lab).
 - [ ] Exploit one service on Metasploitable and write the matching detection.
 
 ---
@@ -144,13 +162,14 @@ tcp.flags.syn==1 && tcp.flags.ack==0 && tcp.window_size_value==1024
 .
 ├── README.md
 ├── images/
-│   ├── topology.png
-│   ├── suricata-alerts.png
-│   └── syn-comparison.png
+│   ├── banner.svg, topology.svg, stats.svg     animated overview graphics
+│   ├── portmap.svg, homenet.svg, layers.svg    recon, tuning and detection graphics
+│   ├── syn-fingerprint.svg                     packet comparison
+│   └── *.png                                   Suricata and Wireshark screenshots
 ├── captures/
-│   └── scan.pcapng
+│   └── scan.pcapng                             full capture of the scan
 └── scans/
-    └── scan_full.txt
+    └── scan_full.txt                           Nmap output
 ```
 
 *Everything in this repo was run against my own isolated lab. Do not scan systems you do not own or are not authorised to test.*

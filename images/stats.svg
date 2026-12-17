@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="150" viewBox="0 0 1200 150" role="img" aria-label="29 open ports, 31 Suricata alerts, 3 detection layers, 131,946 crafted SYNs"><g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.10;1" dur="1.20s" fill="freeze"/>
+<rect x="1" y="1" width="286" height="148" rx="14" fill="#0d1117" stroke="#30363d"/>
+<rect x="14" y="26" width="4" height="98" rx="2" fill="#bc8cff"/>
+<text x="32" y="70" font-size="42" font-weight="700" fill="#bc8cff" style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">29</text>
+<text x="32" y="102" font-size="17" font-weight="600" fill="#e6edf3" style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">open ports</text>
+<text x="32" y="126" font-size="13.5" fill="#8b949e" style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">on Metasploitable 2</text></g><g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.25;1" dur="1.45s" fill="freeze"/>
+<rect x="305" y="1" width="286" height="148" rx="14" fill="#0d1117" stroke="#30363d"/>
+<rect x="318" y="26" width="4" height="98" rx="2" fill="#f85149"/>
+<text x="336" y="70" font-size="42" font-weight="700" fill="#f85149" style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">31</text>
+<text x="336" y="102" font-size="17" font-weight="600" fill="#e6edf3" style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">Suricata alerts</text>
+<text x="336" y="126" font-size="13.5" fill="#8b949e" style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">one full scan</text></g><g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.40;1" dur="1.70s" fill="freeze"/>
+<rect x="609" y="1" width="286" height="148" rx="14" fill="#0d1117" stroke="#30363d"/>
+<rect x="622" y="26" width="4" height="98" rx="2" fill="#d29922"/>
+<text x="640" y="70" font-size="42" font-weight="700" fill="#d29922" style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">3</text>
+<text x="640" y="102" font-size="17" font-weight="600" fill="#e6edf3" style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">detection layers</text>
+<text x="640" y="126" font-size="13.5" fill="#8b949e" style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">packet, behaviour, payload</text></g><g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.55;1" dur="1.95s" fill="freeze"/>
+<rect x="913" y="1" width="286" height="148" rx="14" fill="#0d1117" stroke="#30363d"/>
+<rect x="926" y="26" width="4" height="98" rx="2" fill="#58a6ff"/>
+<text x="944" y="70" font-size="42" font-weight="700" fill="#58a6ff" style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">131,946</text>
+<text x="944" y="102" font-size="17" font-weight="600" fill="#e6edf3" style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">crafted SYNs</text>
+<text x="944" y="126" font-size="13.5" fill="#8b949e" style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">window 1024 in Wireshark</text></g></svg>
